@@ -14,12 +14,13 @@ import type {
   ForeignKeyDefinition,
   SQLDialect,
   Cardinality,
+  AgentStepTrace,
 } from '../engine/types';
 import { generateId } from '../engine/types';
 import { compileSQL } from '../engine/sqlCompiler';
 import { compileMermaid } from '../engine/mermaidCompiler';
 
-export type WorkspaceTab = 'diagram' | 'queries' | 'relationships' | 'views' | 'triggers';
+export type WorkspaceTab = 'diagram' | 'queries' | 'relationships' | 'views' | 'triggers' | 'agents';
 
 interface SchemaStore {
   // State
@@ -30,6 +31,7 @@ interface SchemaStore {
   isGenerating: boolean;
   error: string | null;
   warnings: string[];
+  agentTrace: AgentStepTrace[];
   selectedTableId: string | null;
   selectedRelationshipId: string | null;
   userPrompt: string;
@@ -94,6 +96,7 @@ interface SchemaStore {
   setGenerating: (generating: boolean) => void;
   setError: (error: string | null) => void;
   setWarnings: (warnings: string[]) => void;
+  setAgentTrace: (agentTrace: AgentStepTrace[]) => void;
   setUserPrompt: (prompt: string) => void;
   setSelectedDialect: (dialect: SQLDialect) => void;
   setActiveTab: (tab: WorkspaceTab) => void;
@@ -133,6 +136,7 @@ export const useSchemaStore = create<SchemaStore>()(
       isGenerating: false,
       error: null,
       warnings: [],
+      agentTrace: [],
       selectedTableId: null,
       selectedRelationshipId: null,
       userPrompt: '',
@@ -161,6 +165,7 @@ export const useSchemaStore = create<SchemaStore>()(
           selectedTableId: null,
           selectedRelationshipId: null,
           warnings: [],
+          agentTrace: [],
           error: null,
         });
       },
@@ -593,6 +598,7 @@ export const useSchemaStore = create<SchemaStore>()(
       setGenerating: (isGenerating) => set({ isGenerating }),
       setError: (error) => set({ error }),
       setWarnings: (warnings) => set({ warnings }),
+      setAgentTrace: (agentTrace) => set({ agentTrace }),
       setUserPrompt: (userPrompt) => set({ userPrompt }),
       setSelectedDialect: (selectedDialect) => {
         const state = get();
@@ -642,6 +648,7 @@ export const useIsLoading = () => useSchemaStore((state) => state.isLoading);
 export const useIsGenerating = () => useSchemaStore((state) => state.isGenerating);
 export const useError = () => useSchemaStore((state) => state.error);
 export const useWarnings = () => useSchemaStore((state) => state.warnings);
+export const useAgentTrace = () => useSchemaStore((state) => state.agentTrace);
 export const useSelectedDialect = () => useSchemaStore((state) => state.selectedDialect);
 export const useActiveTab = () => useSchemaStore((state) => state.activeTab);
 export const useSearchQuery = () => useSchemaStore((state) => state.searchQuery);

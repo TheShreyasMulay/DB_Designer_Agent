@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Enterprise Blue Palette */
   --color-primary-50: #eff6ff;
@@ -14,99 +16,103 @@
   --color-primary-900: #1e3a8a;
   --color-primary-950: #172554;
 
-  /* Dark UI Palette (Surface) replacing Slate */
+  /* Theme-aware Surface Palette */
   --color-surface-50: #f8fafc;
   --color-surface-100: #f1f5f9;
-  --color-surface-200: #2d3139;
-  --color-surface-300: #3b404a;
-  --color-surface-400: #4a505c;
+  --color-surface-200: var(--border-subtle);
+  --color-surface-300: #cbd5e1;
+  --color-surface-400: #94a3b8;
   --color-surface-500: #64748b;
-  --color-surface-600: #475569;
-  --color-surface-700: #1a1d24; /* Sidebar/Cards */
-  --color-surface-800: #12141a; /* Background / Main view */
-  --color-surface-900: #0d0f14; /* Deep dark panels */
-  --color-surface-950: #06080a;
+  --color-surface-600: var(--border-subtle);
+  --color-surface-700: var(--bg-elevated);
+  --color-surface-800: var(--bg-panel);
+  --color-surface-900: var(--bg-app);
+  --color-surface-950: #05070b;
 
-  /* Accent Palette (Blue/Purple) */
-  --color-accent-50: #faf5ff;
-  --color-accent-100: #f3e8ff;
-  --color-accent-200: #e9d5ff;
-  --color-accent-300: #d8b4fe;
-  --color-accent-400: #c084fc;
-  --color-accent-500: #a855f7;
-  --color-accent-600: #9333ea;
-  --color-accent-700: #7e22ce;
-  --color-accent-800: #6b21a8;
-  --color-accent-900: #581c87;
-  --color-accent-950: #3b0764;
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --font-sans: Inter, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --animate-fade-in: fadeIn 0.25s ease-out;
+  --animate-slide-up: slideUp 0.25s ease-out;
 
-  --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
-  --shadow-card-hover: 0 10px 15px -3px rgb(0 0 0 / 0.6), 0 4px 6px -4px rgb(0 0 0 / 0.6);
-  
-  --animate-fade-in: fadeIn 0.3s ease-in-out;
-  
   @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
   }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+:root {
+  --bg-app: #f8fafc;
+  --bg-panel: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-canvas: #f1f5f9;
+  --bg-code: #0f172a;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --dot-grid: #cbd5e1;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-app: #07090f;
+  --bg-panel: #0f1219;
+  --bg-elevated: #171b24;
+  --bg-canvas: #06080d;
+  --bg-code: #0b0e14;
+  --border-subtle: #232834;
+  --border-strong: #323949;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --dot-grid: #222736;
+  color-scheme: dark;
 }
 
 @layer base {
   body {
-    /* Using standard tailwind classes or theme variables directly */
-    @apply font-sans antialiased text-slate-300;
-    background-color: var(--color-surface-800);
+    @apply font-sans antialiased transition-colors duration-200;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
     min-height: 100vh;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-semibold text-white transition-colors duration-200 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
-    background-color: var(--color-primary-600);
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-white transition-all duration-200 shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
   }
-  .btn-primary:hover {
-    background-color: var(--color-primary-500);
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    box-shadow: 0 8px 24px -6px rgba(37, 99, 235, 0.45);
   }
-  .btn-primary:active {
-    background-color: var(--color-primary-700);
-  }
-  
+
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-slate-300 bg-surface-700 border border-surface-600 hover:bg-surface-600 active:bg-surface-500 transition-colors duration-200 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors duration-200 border cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+    background-color: var(--bg-elevated);
+    border-color: var(--border-subtle);
+    color: var(--text-secondary);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
   }
 
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white hover:bg-surface-700 transition-colors duration-200;
+  .theme-surface {
+    background-color: var(--bg-panel);
+    border-color: var(--border-subtle);
   }
 
-  .card {
-    @apply bg-surface-700 rounded-xl border border-surface-600 shadow-card;
-  }
-
-  .input {
-    @apply w-full px-4 py-3 bg-surface-900 border border-surface-600 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 transition-all duration-200;
-  }
-
-  /* Inline the card styles to avoid @apply issues with custom classes */
-  .glass-card {
-    @apply bg-surface-700/80 backdrop-blur-md rounded-xl border border-surface-600 shadow-card;
-  }
-
-  .badge {
-     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
-  }
-
-  .badge-primary {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-900/50 text-primary-400 border border-primary-500/30;
-  }
-}
-
-@layer utilities {
-  .animate-fade-in {
-    animation: fadeIn 0.3s ease-in-out;
+  .theme-elevated {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-subtle);
   }
 }

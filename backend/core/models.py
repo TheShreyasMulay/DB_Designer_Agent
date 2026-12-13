@@ -173,10 +173,22 @@ class RefineSchemaRequest(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True)
 
+class AgentStepTrace(BaseModel):
+    id: str
+    agentName: str
+    role: str
+    task: str
+    status: Literal["completed", "fallback", "skipped"] = "completed"
+    durationMs: int = 0
+    outputSummary: str
+    subtasks: Optional[List[str]] = None
+
+
 class GenerateSchemaResponse(BaseModel):
     schema_data: Optional[SchemaDefinition] = Field(None, alias="schema") 
     success: bool 
     error: Optional[str] = None
     warnings: Optional[List[str]] = None  # Validation warnings
+    agentTrace: Optional[List[AgentStepTrace]] = None
 
     model_config = ConfigDict(populate_by_name=True)

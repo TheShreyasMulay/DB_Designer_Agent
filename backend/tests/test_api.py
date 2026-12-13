@@ -50,7 +50,7 @@ def test_generate_schema_validation_and_persistence():
         "/api/generate-schema",
         headers=headers,
         json={
-            "prompt": "Build a multi-tenant SaaS invoicing platform",
+            "prompt": "Build a multi-tenant e-commerce platform with products, orders, and payments",
             "dialect": "postgresql",
             "complexityLevel": "standard",
         },
@@ -58,7 +58,10 @@ def test_generate_schema_validation_and_persistence():
     assert res.status_code == 200
     data = res.json()
     assert data["success"] is True
-    assert len(data["schema"]["tables"]) >= 2
+    assert len(data["schema"]["tables"]) >= 4
+    assert isinstance(data.get("agentTrace"), list)
+    assert len(data["agentTrace"]) >= 3
+    assert data["agentTrace"][0]["agentName"] == "Query Decomposer Agent"
 
     # List schemas requires header
     assert client.get("/api/schemas").status_code == 401

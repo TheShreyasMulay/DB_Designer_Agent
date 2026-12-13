@@ -1,5 +1,5 @@
 // API Service for communicating with the backend
-import type { SchemaDefinition, SQLDialect, GenerateSchemaResponse } from '../engine/types';
+import type { SchemaDefinition, SQLDialect, GenerateSchemaResponse, AgentStepTrace } from '../engine/types';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
@@ -74,7 +74,7 @@ class ApiService {
     dialect: SQLDialect,
     additionalContext?: string,
     complexityLevel?: 'simple' | 'standard' | 'enterprise',
-  ): Promise<{ schema: SchemaDefinition; warnings: string[] }> {
+  ): Promise<{ schema: SchemaDefinition; warnings: string[]; agentTrace: AgentStepTrace[] }> {
     const response = await this.request<GenerateSchemaResponse>('/api/generate-schema', {
       method: 'POST',
       body: JSON.stringify({
@@ -92,6 +92,7 @@ class ApiService {
     return {
       schema: response.schema as SchemaDefinition,
       warnings: response.warnings || [],
+      agentTrace: response.agentTrace || [],
     };
   }
 
@@ -113,7 +114,7 @@ class ApiService {
   async refineSchemaWithWarnings(
     schema: SchemaDefinition,
     refinementPrompt: string,
-  ): Promise<{ schema: SchemaDefinition; warnings: string[] }> {
+  ): Promise<{ schema: SchemaDefinition; warnings: string[]; agentTrace: AgentStepTrace[] }> {
     const response = await this.request<GenerateSchemaResponse>('/api/refine-schema', {
       method: 'POST',
       body: JSON.stringify({
@@ -129,6 +130,7 @@ class ApiService {
     return {
       schema: response.schema as SchemaDefinition,
       warnings: response.warnings || [],
+      agentTrace: response.agentTrace || [],
     };
   }
 

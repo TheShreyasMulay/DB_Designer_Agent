@@ -129,7 +129,7 @@ async def health_check():
         "database": "connected" if db_ok else "disconnected",
         "version": "2.0.0",
         "ai_provider": provider,
-        "pipeline": "multi-step (plan -> generate -> validate)" if ai_service.graph else "mock",
+        "pipeline": "multi-agent (decompose -> domain architects -> relationships -> validate)" if ai_service.graph else "multi-agent (deterministic)",
     }
 
 # ==================== Schema Generation Endpoints ====================
@@ -151,8 +151,8 @@ async def generate_schema(
         
         complexity = request.complexityLevel or "standard"
         
-        # Generate schema using the AI Service (LangGraph Pipeline)
-        generated_schema, warnings = ai_service.generate_schema(
+        # Generate schema using the Multi-Agent LangGraph Pipeline
+        generated_schema, warnings, agent_trace = ai_service.generate_schema_with_trace(
             prompt=request.prompt, 
             dialect=request.dialect,
             additional_context=request.additionalContext,
@@ -173,6 +173,7 @@ async def generate_schema(
             schema=generated_schema,
             success=True,
             warnings=warnings if warnings else None,
+            agentTrace=agent_trace if agent_trace else None,
         )
 
     except Exception as e:
@@ -192,7 +193,7 @@ async def refine_schema(
     try:
         current_schema = request.schema_data
         
-        refined_schema, warnings = ai_service.refine_schema(
+        refined_schema, warnings, agent_trace = ai_service.refine_schema_with_trace(
             current_schema=current_schema,
             refinement_prompt=request.refinementPrompt,
             dialect=current_schema.dialect,
@@ -212,6 +213,7 @@ async def refine_schema(
             schema=refined_schema,
             success=True,
             warnings=warnings if warnings else None,
+            agentTrace=agent_trace if agent_trace else None,
         )
 
     except Exception as e:
