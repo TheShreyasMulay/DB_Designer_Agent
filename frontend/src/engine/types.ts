@@ -218,11 +218,23 @@ export interface RefineSchemaRequest {
   refinementPrompt: string;
 }
 
+export interface AgentStepTrace {
+  id: string;
+  agentName: string;
+  role: string;
+  task: string;
+  status: "completed" | "fallback" | "skipped";
+  durationMs: number;
+  outputSummary: string;
+  subtasks?: string[];
+}
+
 export interface GenerateSchemaResponse {
   schema: SchemaDefinition;
   success: boolean;
   error?: string;
   warnings?: string[];
+  agentTrace?: AgentStepTrace[];
 }
 
 // ==================== Utility Functions ====================
