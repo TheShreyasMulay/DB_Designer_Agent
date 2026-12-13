@@ -146,14 +146,14 @@ export function LandingPage() {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="px-3.5 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center h-9 px-4 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/75 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 text-sm font-medium text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
             >
               Log In
             </button>
             <button
               type="button"
               onClick={() => navigate('/app')}
-              className="btn-primary text-sm py-2 px-4"
+              className="btn-primary h-9 px-4 py-0 text-sm"
             >
               Launch Studio
               <ArrowRight className="w-4 h-4" />
@@ -186,7 +186,7 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => navigate('/app')}
-                className="btn-primary px-7 py-3.5 text-base w-full sm:w-auto"
+                className="btn-primary h-12 px-7 py-0 text-base w-full sm:w-auto"
               >
                 <Zap className="w-4 h-4 fill-white" />
                 Start Designing Free
@@ -195,7 +195,7 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => setShowDemo(true)}
-                className="btn-secondary px-7 py-3.5 text-base w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/75 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 font-medium text-base transition-all cursor-pointer w-full sm:w-auto"
               >
                 <Terminal className="w-4 h-4 text-blue-500" />
                 Inspect Sample Output

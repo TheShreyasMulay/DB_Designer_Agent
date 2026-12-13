@@ -197,7 +197,7 @@ export const Header = () => {
               <button
                 type="button"
                 onClick={() => setShowSettings(true)}
-                className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 cursor-pointer"
+                className="inline-flex items-center justify-center h-9 w-9 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/75 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
                 title="Settings & Engine Status"
               >
                 <Settings className="w-4 h-4" />
@@ -208,7 +208,7 @@ export const Header = () => {
                   type="button"
                   disabled={!schema}
                   onClick={() => setShowExportMenu(!showExportMenu)}
-                  className="btn-primary text-xs sm:text-sm px-3.5 py-2"
+                  className="btn-primary h-9 px-3.5 py-0 text-xs sm:text-sm"
                 >
                   <Download className="w-4 h-4" />
                   <span className="hidden sm:inline">Export</span>
@@ -271,7 +271,7 @@ export const Header = () => {
                   <button
                     type="button"
                     onClick={() => setShowUserMenu(!showUserMenu)}
-                    className="w-8 h-8 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/30 font-medium hover:bg-amber-500/25 transition cursor-pointer"
+                    className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/30 font-medium hover:bg-amber-500/25 transition cursor-pointer"
                     title={userEmail}
                   >
                     <User className="w-4 h-4" />
