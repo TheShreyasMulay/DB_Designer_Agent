@@ -13,7 +13,7 @@ export const ThemeToggle = ({ className = '' }: { className?: string }) => {
       className={`inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl border text-sm font-medium transition-all cursor-pointer ${
         isDark
           ? 'bg-slate-800/75 border-slate-700/80 text-amber-300 hover:bg-slate-700/80 hover:border-slate-600'
-          : 'bg-slate-100/90 border-slate-200/90 text-slate-700 hover:bg-slate-200/80 hover:border-slate-300'
+          : 'bg-indigo-50/90 border-indigo-200/90 text-indigo-700 hover:bg-indigo-100/90 hover:border-indigo-300'
       } ${className}`}
     >
       {isDark ? (

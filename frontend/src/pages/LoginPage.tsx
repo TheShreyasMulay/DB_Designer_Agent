@@ -34,9 +34,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#07090f] text-slate-800 dark:text-slate-200 flex flex-col transition-colors duration-200">
+    <div className="min-h-screen bg-[#edf5ff] dark:bg-[#07090f] text-slate-800 dark:text-slate-200 flex flex-col transition-colors duration-200">
       {/* Header */}
-      <nav className="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-[#07090f]/80 backdrop-blur">
+      <nav className="border-b border-sky-200/80 dark:border-slate-800 bg-[#f4f9ff]/85 dark:bg-[#07090f]/80 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
           <button
             type="button"
@@ -54,7 +54,7 @@ export function LoginPage() {
 
       {/* Login Form */}
       <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white dark:bg-[#0f1219] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40">
+        <div className="w-full max-w-md bg-white/95 dark:bg-[#0f1219] border border-sky-200/80 dark:border-slate-800 rounded-2xl p-8 shadow-xl shadow-sky-900/5 dark:shadow-black/40">
           <div className="text-center mb-8">
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Welcome back</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
