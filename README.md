@@ -2,15 +2,11 @@
 
 An AI-powered system that designs complete, production-ready database architectures from natural language descriptions. Powered by a multi-step **LangGraph** pipeline, it generates structured schemas, interactive **Mermaid.js** ER diagrams, and dialect-specific SQL DDL across **PostgreSQL**, **MySQL**, **SQLite**, and **SQL Server**.
 
-## Live Deployment
-
-- **Frontend (Vercel)**: https://db-designer-agent.vercel.app
-- **Backend API (Render)**: https://database-architect-api.onrender.com (Health check: `/health`, API docs: `/docs`)
-- **Database (Neon PostgreSQL)**: Serverless PostgreSQL (`database-architect-agent`, `aws-us-east-2`)
-
 ## Features
 
-- **Multi-Step LangGraph AI Pipeline**: Plans entities, generates full schema definitions (tables, columns, indexes, foreign keys, check constraints, views, functions, stored procedures, triggers), and runs automated validation/repair (`SchemaValidator`) — with a built-in mock fallback when no LLM key is set.
+- **Multi-Agent LangGraph Pipeline**: Breaks prompts into bounded-context domain tasks (`Query Decomposer Agent`), dispatches specialized `Domain Architect Agents` in parallel, synthesizes cross-domain relationships/views/triggers, and runs automated validation/repair (`SchemaValidator`) — with a deterministic multi-agent fallback when no LLM key is set.
+- **Agent Pipeline Inspector**: Inspect each agent's assigned domain task, role, execution duration, subtasks, and output summary.
+- **Day & Night Theme**: Persistent light/dark mode switch across the Landing Page, Login, Studio Workspace, and Mermaid ER diagrams.
 - **Interactive AI Refinement**: Toggle between **New** and **Refine** modes in the prompt workspace to iteratively modify an active schema.
 - **Multi-Dialect SQL Compiler**: Real-time DDL compilation for **PostgreSQL**, **MySQL**, **SQLite**, and **SQL Server** with syntax highlighting, copy, and download.
 - **Interactive ER Diagram & Inspectors**:
