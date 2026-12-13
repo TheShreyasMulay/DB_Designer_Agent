@@ -194,7 +194,6 @@ export class MermaidCompiler {
 
   private generateViewRelationships(): string[] {
     const lines: string[] = [];
-    const tableNames = new Set(this.schema.tables.map(t => t.name));
     
     this.schema.views?.forEach(view => {
       // Try to extract table references from the view query

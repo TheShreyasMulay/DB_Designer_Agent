@@ -1,7 +1,10 @@
 // API Service for communicating with the backend
 import type { SchemaDefinition, SQLDialect, GenerateSchemaResponse } from '../engine/types';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE ||
+  'http://localhost:8000';
 
 interface ApiError {
   detail: string;
@@ -52,16 +55,26 @@ class ApiService {
     return response.json();
   }
 
-  async healthCheck(): Promise<{ status: string; version: string; ai_provider: string; pipeline: string }> {
+  getBaseUrl(): string {
+    return this.baseUrl;
+  }
+
+  async healthCheck(): Promise<{
+    status: string;
+    database?: string;
+    version: string;
+    ai_provider: string;
+    pipeline: string;
+  }> {
     return this.request('/api/health');
   }
 
-  async generateSchema(
+  async generateSchemaWithWarnings(
     prompt: string,
     dialect: SQLDialect,
     additionalContext?: string,
     complexityLevel?: 'simple' | 'standard' | 'enterprise',
-  ): Promise<SchemaDefinition> {
+  ): Promise<{ schema: SchemaDefinition; warnings: string[] }> {
     const response = await this.request<GenerateSchemaResponse>('/api/generate-schema', {
       method: 'POST',
       body: JSON.stringify({
@@ -76,18 +89,31 @@ class ApiService {
       throw new Error(response.error || 'Failed to generate schema');
     }
 
-    // Log warnings if any
-    if (response.warnings?.length) {
-      console.log('Schema generation warnings:', response.warnings);
-    }
-
-    return response.schema as SchemaDefinition;
+    return {
+      schema: response.schema as SchemaDefinition,
+      warnings: response.warnings || [],
+    };
   }
 
-  async refineSchema(
-    schema: SchemaDefinition,
-    refinementPrompt: string
+  async generateSchema(
+    prompt: string,
+    dialect: SQLDialect,
+    additionalContext?: string,
+    complexityLevel?: 'simple' | 'standard' | 'enterprise',
   ): Promise<SchemaDefinition> {
+    const result = await this.generateSchemaWithWarnings(
+      prompt,
+      dialect,
+      additionalContext,
+      complexityLevel,
+    );
+    return result.schema;
+  }
+
+  async refineSchemaWithWarnings(
+    schema: SchemaDefinition,
+    refinementPrompt: string,
+  ): Promise<{ schema: SchemaDefinition; warnings: string[] }> {
     const response = await this.request<GenerateSchemaResponse>('/api/refine-schema', {
       method: 'POST',
       body: JSON.stringify({
@@ -100,11 +126,18 @@ class ApiService {
       throw new Error(response.error || 'Failed to refine schema');
     }
 
-    if (response.warnings?.length) {
-      console.log('Schema refinement warnings:', response.warnings);
-    }
+    return {
+      schema: response.schema as SchemaDefinition,
+      warnings: response.warnings || [],
+    };
+  }
 
-    return response.schema as SchemaDefinition;
+  async refineSchema(
+    schema: SchemaDefinition,
+    refinementPrompt: string
+  ): Promise<SchemaDefinition> {
+    const result = await this.refineSchemaWithWarnings(schema, refinementPrompt);
+    return result.schema;
   }
 
   async getSchemas(): Promise<SavedSchema[]> {
@@ -113,6 +146,12 @@ class ApiService {
 
   async getSchema(schemaId: string): Promise<SavedSchema> {
     return this.request<SavedSchema>(`/api/schemas/${schemaId}`);
+  }
+
+  async deleteSchema(schemaId: string): Promise<{ success: boolean; id: string }> {
+    return this.request<{ success: boolean; id: string }>(`/api/schemas/${schemaId}`, {
+      method: 'DELETE',
+    });
   }
 }
 

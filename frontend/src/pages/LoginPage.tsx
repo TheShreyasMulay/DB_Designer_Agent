@@ -27,7 +27,7 @@ export function LoginPage() {
     try {
       login(email, password);
       navigate('/app');
-    } catch (err) {
+    } catch {
       setError('Login failed. Please try again.');
     }
   };

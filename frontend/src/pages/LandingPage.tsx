@@ -1,8 +1,10 @@
-import { ArrowRight, Check, Code2, Database, Zap } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Code2, Database, Zap, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export function LandingPage() {
   const navigate = useNavigate();
+  const [showDemo, setShowDemo] = useState(false);
 
   return (
     <div className="min-h-screen bg-[#0b0c10] text-slate-300">
@@ -61,7 +63,10 @@ export function LandingPage() {
               >
                 Start Designing <span>Free</span> <ArrowRight className="w-4 h-4" />
               </button>
-              <button className="px-8 py-3 border border-slate-700 hover:border-slate-600 text-white font-semibold rounded-lg transition flex items-center justify-center gap-2">
+              <button 
+                onClick={() => setShowDemo(true)}
+                className="px-8 py-3 border border-slate-700 hover:border-slate-600 text-white font-semibold rounded-lg transition flex items-center justify-center gap-2"
+              >
                 ▶ Watch Demo
               </button>
             </div>
@@ -194,8 +199,11 @@ export function LandingPage() {
             >
               Get Started for Free
             </button>
-            <button className="px-8 py-3 border border-slate-700 text-white font-semibold rounded-lg hover:border-slate-600 transition">
-              Schedule a Demo
+            <button 
+              onClick={() => navigate('/app')}
+              className="px-8 py-3 border border-slate-700 text-white font-semibold rounded-lg hover:border-slate-600 transition"
+            >
+              Launch Workspace
             </button>
           </div>
         </div>
@@ -246,16 +254,64 @@ export function LandingPage() {
           <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-slate-400">
             <div className="flex items-center gap-2 mb-4 md:mb-0">
               <Database className="w-5 h-5 text-blue-500" />
-              <span>© 2025 DBArchitect AI. All rights reserved.</span>
+              <span>© 2026 DBArchitect AI. All rights reserved.</span>
             </div>
             <div className="flex gap-6">
-              <a href="#" className="hover:text-slate-200">Twitter</a>
-              <a href="#" className="hover:text-slate-200">GitHub</a>
-              <a href="#" className="hover:text-slate-200">LinkedIn</a>
+              <a href="https://github.com/MulayShreyas/Database_Architecture_Designer_Agent" target="_blank" rel="noreferrer" className="hover:text-slate-200">GitHub</a>
             </div>
           </div>
         </div>
       </footer>
+
+      {showDemo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="w-full max-w-2xl bg-[#12141a] border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between p-5 border-b border-slate-800">
+              <h3 className="text-lg font-bold text-white">Interactive Architecture Preview</h3>
+              <button
+                type="button"
+                onClick={() => setShowDemo(false)}
+                className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-white/10"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4 text-sm">
+              <div className="bg-[#0b0c10] border border-slate-800 rounded-xl p-4">
+                <div className="text-xs text-blue-400 font-semibold uppercase mb-1">1. Prompt</div>
+                <p className="text-slate-300">
+                  "E-commerce platform with users, products, orders, payments, reviews, and inventory tracking."
+                </p>
+              </div>
+              <div className="bg-[#0b0c10] border border-slate-800 rounded-xl p-4 font-mono text-xs text-emerald-300 overflow-x-auto">
+                <div className="text-blue-400 font-sans font-semibold uppercase mb-2">2. Generated PostgreSQL DDL</div>
+                <pre>{`CREATE TABLE "users" (
+  "id" SERIAL NOT NULL,
+  "email" VARCHAR(255) NOT NULL UNIQUE,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "pk_users" PRIMARY KEY ("id")
+);`}</pre>
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowDemo(false)}
+                  className="px-4 py-2 text-slate-400 hover:text-white"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/app')}
+                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg flex items-center gap-2"
+                >
+                  Try It Now <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

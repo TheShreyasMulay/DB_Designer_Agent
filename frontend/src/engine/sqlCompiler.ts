@@ -5,7 +5,6 @@ import type {
   ColumnDefinition,
   StoredProcedureDefinition,
   FunctionDefinition,
-  ViewDefinition,
   TriggerDefinition,
   SQLDialect,
   ColumnType,
@@ -253,8 +252,10 @@ export class SQLCompiler {
           : this.quote(view.name);
         if (view.isMaterialized && this.dialect === 'postgresql') {
           drops.push(`DROP MATERIALIZED VIEW IF EXISTS ${viewName} CASCADE;`);
-        } else {
+        } else if (this.dialect === 'postgresql') {
           drops.push(`DROP VIEW IF EXISTS ${viewName} CASCADE;`);
+        } else {
+          drops.push(`DROP VIEW IF EXISTS ${viewName};`);
         }
       });
     }
@@ -267,8 +268,10 @@ export class SQLCompiler {
         : this.quote(table.name);
       if (this.dialect === 'sqlserver') {
         drops.push(`IF OBJECT_ID('${table.name}', 'U') IS NOT NULL DROP TABLE ${tableName};`);
-      } else {
+      } else if (this.dialect === 'postgresql') {
         drops.push(`DROP TABLE IF EXISTS ${tableName} CASCADE;`);
+      } else {
+        drops.push(`DROP TABLE IF EXISTS ${tableName};`);
       }
     });
 
@@ -442,8 +445,11 @@ export class SQLCompiler {
           indexType = ` USING ${index.type.toUpperCase()}`;
         }
 
+        const ifNotExists =
+          this.dialect === 'postgresql' || this.dialect === 'sqlite' ? 'IF NOT EXISTS ' : '';
+
         indexes.push(
-          `CREATE ${unique}INDEX IF NOT EXISTS ${this.quote(index.name)} ON ${tableName}${indexType} (${columns});`
+          `CREATE ${unique}INDEX ${ifNotExists}${this.quote(index.name)} ON ${tableName}${indexType} (${columns});`
         );
       });
     });

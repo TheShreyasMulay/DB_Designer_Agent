@@ -1,12 +1,17 @@
+import os
 from contextlib import asynccontextmanager
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
+
+load_dotenv()
+
 from core.models import (
     GenerateSchemaRequest, GenerateSchemaResponse,
     RefineSchemaRequest, SchemaDefinition,
 )
-from core.database import init_db, get_db, close_db
+from core.database import init_db, get_db, close_db, check_db_connection
 from services.ai_service import ai_service
 from services.database_service import database_service
 from sqlalchemy.orm import Session
@@ -33,14 +38,25 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Configure CORS
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
+def _get_cors_origins() -> List[str]:
+    default_origins = [
         "http://localhost:5173",
         "http://localhost:3000",
         "http://127.0.0.1:5173",
-    ],
+    ]
+    env_origins = os.getenv("CORS_ORIGINS", "")
+    if not env_origins.strip():
+        return default_origins
+    parsed = [o.strip().rstrip("/") for o in env_origins.split(",") if o.strip()]
+    return list(dict.fromkeys(default_origins + parsed))
+
+
+# Configure CORS
+cors_origin_regex = os.getenv("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_get_cors_origins(),
+    allow_origin_regex=cors_origin_regex or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -87,6 +103,17 @@ class CustomerFullResponse(BaseModel):
 
 # ==================== Health Check ====================
 
+@app.get("/")
+async def root():
+    return {
+        "service": "Database Architecture Designer Agent",
+        "version": "2.0.0",
+        "health": "/health",
+        "docs": "/docs",
+    }
+
+
+@app.get("/health")
 @app.get("/api/health")
 async def health_check():
     provider = "mock"
@@ -96,11 +123,13 @@ async def health_check():
             provider = f"langgraph ({llm_class})"
         except Exception:
             provider = "langgraph"
+    db_ok = check_db_connection()
     return {
-        "status": "ok",
+        "status": "ok" if db_ok else "degraded",
+        "database": "connected" if db_ok else "disconnected",
         "version": "2.0.0",
         "ai_provider": provider,
-        "pipeline": "multi-step (plan → generate → validate)" if ai_service.graph else "mock",
+        "pipeline": "multi-step (plan -> generate -> validate)" if ai_service.graph else "mock",
     }
 
 # ==================== Schema Generation Endpoints ====================
@@ -137,7 +166,7 @@ async def generate_schema(
                 user_email=x_user_email,
                 prompt=request.prompt,
                 dialect=request.dialect,
-                schema_data=generated_schema.dict(by_alias=True)
+                schema_data=generated_schema.model_dump(by_alias=True)
             )
 
         return GenerateSchemaResponse(
@@ -176,7 +205,7 @@ async def refine_schema(
                 user_email=x_user_email,
                 prompt=f"[REFINED] {request.refinementPrompt}",
                 dialect=current_schema.dialect,
-                schema_data=refined_schema.dict(by_alias=True)
+                schema_data=refined_schema.model_dump(by_alias=True)
             )
 
         return GenerateSchemaResponse(
@@ -224,6 +253,8 @@ async def get_generated_schema(
     schema = database_service.get_generated_schema(db, schema_id)
     if not schema:
         raise HTTPException(status_code=404, detail="Schema not found")
+    if schema.user_email and x_user_email and schema.user_email != x_user_email:
+        raise HTTPException(status_code=403, detail="Not authorized to access this schema")
         
     return {
         "id": str(schema.id),
@@ -232,6 +263,21 @@ async def get_generated_schema(
         "schema_data": schema.schema_data,
         "created_at": schema.created_at.isoformat()
     }
+
+
+@app.delete("/api/schemas/{schema_id}")
+async def delete_generated_schema(
+    schema_id: str,
+    x_user_email: Optional[str] = Header(None),
+    db: Session = Depends(get_db)
+):
+    """Delete a saved generated schema."""
+    if not x_user_email:
+        raise HTTPException(status_code=401, detail="X-User-Email header required")
+    deleted = database_service.delete_generated_schema(db, schema_id, x_user_email)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Schema not found")
+    return {"success": True, "id": schema_id}
 
 # ==================== Customer Endpoints ====================
 
@@ -387,4 +433,6 @@ async def get_customer_profile(customer_id: str, db: Session = Depends(get_db)):
 
 
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    port = int(os.getenv("PORT", os.getenv("SERVER_PORT", "8000")))
+    debug = os.getenv("DEBUG", "false").lower() == "true"
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=debug)

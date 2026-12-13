@@ -26,5 +26,10 @@ dist-ssr
 
 .venv
 .env
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+.vercel/
 
 
