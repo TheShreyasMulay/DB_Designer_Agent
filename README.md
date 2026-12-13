@@ -1,82 +1,102 @@
 # Database Architect Agent
 
-An advanced, AI-powered system that generates comprehensive database schemas from natural language descriptions. Designed with a professional enterprise aesthetic, this agent delivers production-ready SQL and Mermaid entity-relationship diagrams instantly.
+An AI-powered system that designs complete, production-ready database architectures from natural language descriptions. Powered by a multi-step **LangGraph** pipeline, it generates structured schemas, interactive **Mermaid.js** ER diagrams, and dialect-specific SQL DDL across **PostgreSQL**, **MySQL**, **SQLite**, and **SQL Server**.
 
-## 🚀 Features
+## Live Deployment
 
-- **🤖 Intelligent Schema Generation**: Powered by OpenAI's GPT-4 Turbo (or advanced mock logic), acting as a Senior Database Architect.
-- **🎨 Enterprise UI**: A clean, modern interface featuring a specific "Blue/Slate" professional theme.
-- **🔄 Dual-Dialect Support**: Generate optimized SQL for **PostgreSQL**, **MySQL**, **SQLite**, and **SQL Server**.
-- **📊 Interactive Visualization**: Automatically compiles generic schemas into **Mermaid.js** ER diagrams for instant clarity.
-- **⚡ Real-time Compilation**: See the generated SQL code side-by-side with the visual diagram.
-- **🔒 Secure & Exportable**: Download your schema as a `.sql` file or copy it directly to your clipboard.
+- **Frontend (Vercel)**: https://db-designer-agent.vercel.app
+- **Backend API (Render)**: https://database-architect-api.onrender.com (Health check: `/health`, API docs: `/docs`)
+- **Database (Neon PostgreSQL)**: Serverless PostgreSQL (`database-architect-agent`, `aws-us-east-2`)
 
-## 🏗 Architecture
+## Features
 
-The application is built on a robust modern stack:
+- **Multi-Step LangGraph AI Pipeline**: Plans entities, generates full schema definitions (tables, columns, indexes, foreign keys, check constraints, views, functions, stored procedures, triggers), and runs automated validation/repair (`SchemaValidator`) — with a built-in mock fallback when no LLM key is set.
+- **Interactive AI Refinement**: Toggle between **New** and **Refine** modes in the prompt workspace to iteratively modify an active schema.
+- **Multi-Dialect SQL Compiler**: Real-time DDL compilation for **PostgreSQL**, **MySQL**, **SQLite**, and **SQL Server** with syntax highlighting, copy, and download.
+- **Interactive ER Diagram & Inspectors**:
+  - Zoomable/pannable **Mermaid.js** ER diagram with SVG and `.mmd` export.
+  - **Table Inspector** drawer to inspect PK/FK/UK/indexes and add/remove tables and columns.
+  - **Relationships** panel to inspect, create, delete, and adjust relationship cardinalities (`1:1`, `1:N`, `N:M`).
+  - Live table/column search, saved schema **History** modal (backed by PostgreSQL), and backend health status in **Settings**.
+- **Export Options**: Download `.sql`, `.mmd`, or `.json` IR schema files.
 
-- **Frontend**: React + TypeScript + Vite + Tailwind CSS (v4) + Zustand + Mermaid.js
-- **Backend**: Python FastAPI + Pydantic + OpenAI SDK + Python-Dotenv
+## Architecture
 
-### Workflow
+- **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS v4 + Zustand + Mermaid.js + Prism.js
+- **Backend**: Python FastAPI + SQLAlchemy 2 + Pydantic v2 + LangGraph + LangChain (Groq / Google Gemini / OpenRouter / OpenAI)
+- **Database**: Neon Serverless PostgreSQL (or SQLite locally if `DATABASE_URL` is omitted)
+- **CI/CD**: GitHub Actions ([`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml)) running `pytest`, `vitest`, `eslint`, and `vite build`, plus automated Vercel & Render deployment triggers on `main`
 
-1.  **User Input**: You describe your data requirements (e.g., "A multi-vendor e-commerce platform").
-2.  **AI Orchestration**: The backend constructs a "Senior Architect" system prompt and queries the LLM.
-3.  **Structured IR**: The AI returns a strict JSON Intermediate Representation (IR) of the schema.
-4.  **Compilation**: The frontend compiles this IR into both SQL DDL statements and Mermaid diagram syntax.
-5.  **Visualization**: The UI renders the diagram and SQL editor for user review.
+## Local Development
 
-## 🛠 Prerequisites
+### Prerequisites
 
-- Node.js 18+
-- Python 3.10+
-- OpenAI API Key (optional, defaults to advanced mock generator if missing)
-
-## 🏁 Getting Started
+- Node.js 20+
+- Python 3.11+ (3.9+ supported locally)
+- PostgreSQL (Neon) or local SQLite (automatic fallback)
+- Optional LLM API key (`GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_API_KEY` for OpenRouter/OpenAI)
 
 ### 1. Backend Setup
 
 ```bash
 cd backend
+python -m venv .venv
 
-# Install dependencies
-pip install -r requirements.txt
+# Windows
+.venv\Scripts\activate
+# macOS/Linux
+source .venv/bin/activate
 
-# Configure Environment
-# Create a .env file and add your API key:
-# OPENAI_API_KEY=sk-proj-...
-# (If skipped, the system uses a Mock Generator for demo purposes)
+pip install -r requirements.txt -r requirements-dev.txt
+cp .env.example .env
+# Edit backend/.env with your DATABASE_URL and LLM API key (optional)
 
-# Run the server
 python main.py
 ```
 
-_The API runs at `http://localhost:8000`_
+The API runs at `http://localhost:8000` (health check at `http://localhost:8000/health`).
 
 ### 2. Frontend Setup
 
 ```bash
 cd frontend
-
-# Install dependencies
 npm install
+cp .env.example .env
+# VITE_API_URL=http://localhost:8000
 
-# Run the development server
 npm run dev
 ```
 
-_The application runs at `http://localhost:5173`_
+The app runs at `http://localhost:5173`.
 
-## 💡 Usage
+## Running Tests & Checks
 
-1.  Open `http://localhost:5173`.
-2.  In the prompt box, enter a description like:
-    > "Design a database for a blog with users, posts, comments, and tags."
-3.  Select your target SQL Dialect (e.g., PostgreSQL).
-4.  Click **Generate**.
-5.  Review the **SQL Code** and **Schema Diagram** in the results pane.
-6.  Click **Download SQL File** to save your schema.
+### Backend (`pytest`)
 
-## 📄 License
+```bash
+cd backend
+pytest -v
+```
+
+### Frontend (`vitest`, `eslint`, `tsc` + `vite build`)
+
+```bash
+cd frontend
+npm test
+npm run lint
+npm run build
+```
+
+## Deployment (Vercel + Render + Neon)
+
+1. **Neon PostgreSQL**: Create a Neon project and copy its pooled `DATABASE_URL` (`postgresql://...?sslmode=require`). Tables are initialized automatically on FastAPI startup via `init_db()`.
+2. **Render (Backend)**: Deploy using [`render.yaml`](render.yaml) and [`backend/Dockerfile`](backend/Dockerfile) with `rootDir: backend` and `healthCheckPath: /health`. Configure:
+   - `DATABASE_URL`
+   - `CORS_ORIGINS` (comma-separated frontend URLs) and/or `CORS_ORIGIN_REGEX` (default `https://.*\.vercel\.app`)
+   - One of `GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_API_KEY` (plus optional `GROQ_MODEL`, `GEMINI_MODEL`, `OPENROUTER_MODEL`, `OPENROUTER_BASE_URL`)
+3. **Vercel (Frontend)**: Deploy `frontend/` using [`frontend/vercel.json`](frontend/vercel.json) (Vite SPA rewrites) and set `VITE_API_URL` to your Render service URL.
+4. **GitHub Actions CI/CD**: Add `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and `RENDER_DEPLOY_HOOK_URL` to repository secrets to enable automated deployments on push to `main`.
+
+## License
 
 MIT License
