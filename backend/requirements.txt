@@ -9,5 +9,6 @@ langchain-google-genai
 langchain-openai
 langgraph
 sqlalchemy>=2.0
+psycopg[binary]
 psycopg2-binary
 pymysql

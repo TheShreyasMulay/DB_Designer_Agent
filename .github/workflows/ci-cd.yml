@@ -74,21 +74,27 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Deploy Frontend to Vercel
-        if: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "Skipping Vercel deploy (VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID secrets not set)."
+            exit 0
+          fi
           npm install -g vercel@latest
           vercel pull --yes --environment=production
           vercel build --prod
           vercel deploy --prebuilt --prod --yes
 
       - name: Trigger Render Backend Deploy
-        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Skipping Render deploy hook (RENDER_DEPLOY_HOOK_URL secret not set)."
+            exit 0
+          fi
           curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
