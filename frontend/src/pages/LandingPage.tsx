@@ -257,7 +257,7 @@ export function LandingPage() {
               <span>© 2026 DBArchitect AI. All rights reserved.</span>
             </div>
             <div className="flex gap-6">
-              <a href="https://github.com/MulayShreyas/Database_Architecture_Designer_Agent" target="_blank" rel="noreferrer" className="hover:text-slate-200">GitHub</a>
+              <a href="https://github.com/TheShreyasMulay/DB_Designer_Agent" target="_blank" rel="noreferrer" className="hover:text-slate-200">GitHub</a>
             </div>
           </div>
         </div>
