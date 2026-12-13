@@ -72,12 +72,12 @@ export function EditorApp() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50 dark:bg-[#07090f] overflow-hidden text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="h-screen flex flex-col bg-[#edf5ff] dark:bg-[#07090f] overflow-hidden text-slate-800 dark:text-slate-200 transition-colors">
       <Header />
 
       <main className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
-        <aside className="w-[340px] border-r border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0f1219] flex flex-col overflow-y-auto transition-colors">
+        <aside className="w-[340px] border-r border-sky-200/80 dark:border-slate-800/90 bg-[#f5f9ff] dark:bg-[#0f1219] flex flex-col overflow-y-auto transition-colors">
           <div className="p-4 space-y-5 flex-1">
             <ErrorBanner />
 
@@ -200,7 +200,7 @@ export function EditorApp() {
         </aside>
 
         {/* Main Workspace Area */}
-        <div className="flex-1 flex flex-col bg-slate-100 dark:bg-[#06080d] relative overflow-hidden transition-colors">
+        <div className="flex-1 flex flex-col bg-[#e7f2fe] dark:bg-[#06080d] relative overflow-hidden transition-colors">
           <SchemaVisualizer />
         </div>
       </main>

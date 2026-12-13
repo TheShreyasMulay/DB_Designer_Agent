@@ -826,7 +826,7 @@ export const SchemaVisualizer = () => {
   return (
     <div className="flex flex-col h-full w-full relative overflow-hidden">
       {/* Top Navigation Bar inside Workspace */}
-      <div className="flex items-center justify-between px-6 pt-3.5 relative z-10 w-full border-b border-slate-200 dark:border-slate-800/90 bg-white/70 dark:bg-[#0c0f16]/70 backdrop-blur">
+      <div className="flex items-center justify-between px-6 pt-3.5 relative z-10 w-full border-b border-sky-200/80 dark:border-slate-800/90 bg-[#f4f9ff]/80 dark:bg-[#0c0f16]/70 backdrop-blur">
         <div className="flex items-center gap-6 w-full overflow-x-auto">
           {tabs.map((tab) => (
             <button
@@ -1018,7 +1018,7 @@ export const SchemaVisualizer = () => {
       </div>
 
       {/* Dynamic Status Bar */}
-      <div className="h-10 border-t border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0c0f16] flex items-center justify-between px-4 text-xs text-slate-500 dark:text-slate-400 select-none relative z-10 w-full transition-colors">
+      <div className="h-10 border-t border-sky-200/80 dark:border-slate-800/90 bg-[#f4f9ff] dark:bg-[#0c0f16] flex items-center justify-between px-4 text-xs text-slate-600 dark:text-slate-400 select-none relative z-10 w-full transition-colors">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>

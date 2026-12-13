@@ -99,21 +99,21 @@ export function LandingPage() {
   const activePreset = SHOWCASE_PRESETS.find((p) => p.id === activePresetId) || SHOWCASE_PRESETS[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 dark:bg-[#07090f] dark:text-slate-200 transition-colors duration-200 selection:bg-blue-500/30">
+    <div className="min-h-screen bg-gradient-to-b from-[#dcecff] via-[#e7f2ff] to-[#f1f7ff] text-slate-800 dark:bg-none dark:bg-[#07090f] dark:text-slate-200 transition-colors duration-200 selection:bg-blue-500/30">
       {/* Subtle Background Mesh */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
         <div
-          className="absolute inset-0 opacity-40 dark:opacity-25"
+          className="absolute inset-0 opacity-55 dark:opacity-25"
           style={{
             backgroundImage: 'radial-gradient(var(--dot-grid) 1px, transparent 1px)',
             backgroundSize: '28px 28px',
           }}
         />
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-gradient-to-r from-blue-500/15 via-indigo-500/15 to-cyan-500/15 blur-3xl" />
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[920px] h-[440px] rounded-full bg-gradient-to-r from-sky-400/25 via-blue-400/20 to-indigo-400/20 blur-3xl" />
       </div>
 
       {/* Navigation */}
-      <nav className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#07090f]/80 backdrop-blur-xl">
+      <nav className="sticky top-0 z-40 border-b border-sky-200/90 dark:border-slate-800/80 bg-white/80 dark:bg-[#07090f]/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center gap-4">
           <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
             <div className="p-2 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20">
@@ -146,7 +146,7 @@ export function LandingPage() {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="inline-flex items-center justify-center h-9 px-4 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/75 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 text-sm font-medium text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center h-9 px-4 rounded-xl border border-sky-200/90 dark:border-slate-700/80 bg-sky-100/90 dark:bg-slate-800/75 hover:bg-sky-200/80 dark:hover:bg-slate-700/80 text-sm font-medium text-sky-900 dark:text-slate-200 transition-all cursor-pointer"
             >
               Log In
             </button>
@@ -195,18 +195,18 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => setShowDemo(true)}
-                className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/75 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 font-medium text-base transition-all cursor-pointer w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl border border-sky-200 dark:border-slate-700/80 bg-white/85 dark:bg-slate-800/75 hover:bg-sky-100/80 dark:hover:bg-slate-700/80 text-sky-950 dark:text-slate-200 font-medium text-base transition-all shadow-sm cursor-pointer w-full sm:w-auto"
               >
-                <Terminal className="w-4 h-4 text-blue-500" />
+                <Terminal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 Inspect Sample Output
               </button>
             </div>
           </div>
 
           {/* Interactive Hero Studio Showcase */}
-          <div className="max-w-6xl mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#0d1017]/95 shadow-2xl shadow-slate-900/10 dark:shadow-black/50 overflow-hidden backdrop-blur">
+          <div className="max-w-6xl mx-auto rounded-2xl border border-sky-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#0d1017]/95 shadow-2xl shadow-sky-900/10 dark:shadow-black/50 overflow-hidden backdrop-blur">
             {/* Window Chrome */}
-            <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-[#121620] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 py-3 border-b border-sky-200/80 dark:border-slate-800 bg-[#e6f1fe]/90 dark:bg-[#121620] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-rose-400/80" />
                 <span className="w-3 h-3 rounded-full bg-amber-400/80" />
@@ -326,7 +326,7 @@ export function LandingPage() {
       </section>
 
       {/* Multi-Agent Architecture Section */}
-      <section id="architecture" className="py-20 border-t border-slate-200 dark:border-slate-800/80 bg-white/60 dark:bg-[#0a0d14]/70">
+      <section id="architecture" className="py-20 border-t border-sky-200/80 dark:border-slate-800/80 bg-gradient-to-br from-sky-100/70 via-[#eaf4ff] to-indigo-100/50 dark:bg-none dark:bg-[#0a0d14]/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">
@@ -345,34 +345,42 @@ export function LandingPage() {
               {
                 step: '01',
                 icon: <Workflow className="w-6 h-6" />,
+                badgeStyle: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+                accentBorder: 'hover:border-sky-400/60',
                 title: 'Query Decomposer',
                 desc: 'Coordinator agent analyzes requirements and partitions the system into disjoint bounded contexts (Auth, Catalog, Billing, Audit).',
               },
               {
                 step: '02',
                 icon: <Cpu className="w-6 h-6" />,
+                badgeStyle: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+                accentBorder: 'hover:border-indigo-400/60',
                 title: 'Parallel Domain Agents',
                 desc: 'Dedicated Domain Architect Agents work concurrently on their assigned domain to design 3NF tables, keys, and constraints.',
               },
               {
                 step: '03',
                 icon: <GitFork className="w-6 h-6" />,
+                badgeStyle: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400',
+                accentBorder: 'hover:border-cyan-400/60',
                 title: 'Integration Architect',
                 desc: 'Connects cross-domain foreign keys, generates 1:1 / 1:N / N:M relationships, dashboard views, triggers, and procedures.',
               },
               {
                 step: '04',
                 icon: <ShieldCheck className="w-6 h-6" />,
+                badgeStyle: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+                accentBorder: 'hover:border-emerald-400/60',
                 title: 'Validation & Repair QA',
                 desc: 'Normalizes types, enforces PKs and audit columns, auto-indexes every FK, and verifies referential integrity before compiling.',
               },
             ].map((stage) => (
               <div
                 key={stage.step}
-                className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f131c] shadow-sm hover:shadow-md hover:border-blue-500/40 transition-all"
+                className={`p-6 rounded-2xl border border-sky-200/80 dark:border-slate-800 bg-white/95 dark:bg-[#0f131c] shadow-sm hover:shadow-md ${stage.accentBorder} transition-all`}
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <div className={`p-2.5 rounded-xl ${stage.badgeStyle}`}>
                     {stage.icon}
                   </div>
                   <span className="text-xs font-mono font-bold text-slate-400 dark:text-slate-500">
@@ -423,7 +431,7 @@ export function LandingPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f131c] shadow-sm"
+                className="p-6 rounded-2xl border border-sky-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#0f131c] shadow-sm"
               >
                 <div className="p-2.5 w-fit rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-4">
                   {item.icon}
@@ -441,7 +449,7 @@ export function LandingPage() {
       </section>
 
       {/* Dialects Bar */}
-      <section id="dialects" className="py-16 border-t border-slate-200 dark:border-slate-800/80 bg-white/60 dark:bg-[#0a0d14]/70">
+      <section id="dialects" className="py-16 border-t border-sky-200/80 dark:border-slate-800/80 bg-[#e4f0fe]/70 dark:bg-[#0a0d14]/70">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-6">
             Dialect-Aware Compilation Targets
@@ -455,7 +463,7 @@ export function LandingPage() {
             ].map((d) => (
               <div
                 key={d.name}
-                className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f131c]"
+                className="p-4 rounded-xl border border-sky-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#0f131c]"
               >
                 <div className="font-bold text-slate-900 dark:text-white">{d.name}</div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{d.note}</div>

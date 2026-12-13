@@ -47,17 +47,17 @@
 }
 
 :root {
-  --bg-app: #f8fafc;
-  --bg-panel: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --bg-canvas: #f1f5f9;
+  --bg-app: #edf5ff;
+  --bg-panel: #f5f9ff;
+  --bg-elevated: #e1effe;
+  --bg-canvas: #e7f2fe;
   --bg-code: #0f172a;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border-subtle: #cde0f5;
+  --border-strong: #b0ceef;
   --text-primary: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #64748b;
-  --dot-grid: #cbd5e1;
+  --text-muted: #5b6e87;
+  --dot-grid: #b7d2f0;
   color-scheme: light;
 }
 

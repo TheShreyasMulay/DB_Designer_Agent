@@ -110,7 +110,7 @@ export const Header = () => {
 
   return (
     <>
-      <header className="bg-white/95 dark:bg-[#0c0f16]/95 border-b border-slate-200 dark:border-slate-800/90 font-sans relative z-30 backdrop-blur transition-colors">
+      <header className="bg-[#f4f9ff]/95 dark:bg-[#0c0f16]/95 border-b border-sky-200/80 dark:border-slate-800/90 font-sans relative z-30 backdrop-blur transition-colors">
         <div className="w-full px-4 sm:px-6">
           <div className="flex h-16 items-center justify-between gap-4">
             {/* Logo */}
@@ -141,7 +141,7 @@ export const Header = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-8 py-1.5 bg-slate-100 dark:bg-[#161a23] border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-colors"
+                  className="w-full pl-9 pr-8 py-1.5 bg-sky-100/70 dark:bg-[#161a23] border border-sky-200/80 dark:border-slate-800 rounded-xl text-sm text-slate-900 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-colors"
                   placeholder="Search tables or fields..."
                 />
                 {searchQuery && (
@@ -197,7 +197,7 @@ export const Header = () => {
               <button
                 type="button"
                 onClick={() => setShowSettings(true)}
-                className="inline-flex items-center justify-center h-9 w-9 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800/75 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
+                className="inline-flex items-center justify-center h-9 w-9 rounded-xl border border-sky-200/90 dark:border-slate-700/80 bg-sky-100/80 dark:bg-slate-800/75 text-slate-600 dark:text-slate-300 hover:bg-sky-200/75 dark:hover:bg-slate-700/80 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
                 title="Settings & Engine Status"
               >
                 <Settings className="w-4 h-4" />
