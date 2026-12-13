@@ -1,5 +1,5 @@
 from typing import List, Optional, Union, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 # Types matching frontend
 SQLDialect = Literal["mysql", "postgresql", "sqlite", "sqlserver"]
@@ -62,8 +62,7 @@ class TableDefinition(BaseModel):
     checkConstraints: List[CheckConstraintDefinition] = []
     comment: Optional[str] = None 
 
-    class Config:
-        populate_by_name = True
+    model_config = ConfigDict(populate_by_name=True)
 
 # ==================== Relationship Definition ====================
 
@@ -128,8 +127,7 @@ class ViewDefinition(BaseModel):
     columns: Optional[List[str]] = None  # Optional explicit column list
     comment: Optional[str] = None
 
-    class Config:
-        populate_by_name = True
+    model_config = ConfigDict(populate_by_name=True)
 
 # ==================== Trigger Definition ====================
 
@@ -173,8 +171,7 @@ class RefineSchemaRequest(BaseModel):
     schema_data: SchemaDefinition = Field(..., alias="schema")
     refinementPrompt: str
 
-    class Config:
-        populate_by_name = True
+    model_config = ConfigDict(populate_by_name=True)
 
 class GenerateSchemaResponse(BaseModel):
     schema_data: Optional[SchemaDefinition] = Field(None, alias="schema") 
@@ -182,5 +179,4 @@ class GenerateSchemaResponse(BaseModel):
     error: Optional[str] = None
     warnings: Optional[List[str]] = None  # Validation warnings
 
-    class Config:
-        populate_by_name = True
+    model_config = ConfigDict(populate_by_name=True)

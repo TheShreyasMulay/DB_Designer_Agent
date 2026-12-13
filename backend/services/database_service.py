@@ -245,7 +245,23 @@ class DatabaseService:
     @staticmethod
     def get_generated_schema(db: Session, schema_id: str) -> Optional[GeneratedSchema]:
         """Get a specific generated schema."""
-        return db.query(GeneratedSchema).filter(GeneratedSchema.id == uuid.UUID(schema_id)).first()
+        try:
+            parsed_id = uuid.UUID(schema_id)
+        except ValueError:
+            return None
+        return db.query(GeneratedSchema).filter(GeneratedSchema.id == parsed_id).first()
+
+    @staticmethod
+    def delete_generated_schema(db: Session, schema_id: str, user_email: Optional[str] = None) -> bool:
+        """Delete a generated schema, optionally checking user ownership."""
+        schema = DatabaseService.get_generated_schema(db, schema_id)
+        if not schema:
+            return False
+        if schema.user_email and user_email and schema.user_email != user_email:
+            return False
+        db.delete(schema)
+        db.commit()
+        return True
 
 # Create a singleton instance
 database_service = DatabaseService()

@@ -19,6 +19,8 @@ import { generateId } from '../engine/types';
 import { compileSQL } from '../engine/sqlCompiler';
 import { compileMermaid } from '../engine/mermaidCompiler';
 
+export type WorkspaceTab = 'diagram' | 'queries' | 'relationships' | 'views' | 'triggers';
+
 interface SchemaStore {
   // State
   schema: SchemaDefinition | null;
@@ -27,10 +29,13 @@ interface SchemaStore {
   isLoading: boolean;
   isGenerating: boolean;
   error: string | null;
+  warnings: string[];
   selectedTableId: string | null;
   selectedRelationshipId: string | null;
   userPrompt: string;
   selectedDialect: SQLDialect;
+  activeTab: WorkspaceTab;
+  searchQuery: string;
 
   // Schema Actions
   setSchema: (schema: SchemaDefinition) => void;
@@ -88,8 +93,11 @@ interface SchemaStore {
   setLoading: (loading: boolean) => void;
   setGenerating: (generating: boolean) => void;
   setError: (error: string | null) => void;
+  setWarnings: (warnings: string[]) => void;
   setUserPrompt: (prompt: string) => void;
   setSelectedDialect: (dialect: SQLDialect) => void;
+  setActiveTab: (tab: WorkspaceTab) => void;
+  setSearchQuery: (query: string) => void;
 
   // Recompile
   recompile: () => void;
@@ -124,10 +132,13 @@ export const useSchemaStore = create<SchemaStore>()(
       isLoading: false,
       isGenerating: false,
       error: null,
+      warnings: [],
       selectedTableId: null,
       selectedRelationshipId: null,
       userPrompt: '',
       selectedDialect: 'postgresql' as SQLDialect,
+      activeTab: 'diagram' as WorkspaceTab,
+      searchQuery: '',
 
       // Schema Actions
       setSchema: (schema) => {
@@ -135,6 +146,9 @@ export const useSchemaStore = create<SchemaStore>()(
           schema,
           compiledSQL: compileSQL(schema),
           compiledMermaid: compileMermaid(schema),
+          selectedDialect: schema.dialect,
+          selectedTableId: null,
+          selectedRelationshipId: null,
           error: null,
         });
       },
@@ -146,6 +160,7 @@ export const useSchemaStore = create<SchemaStore>()(
           compiledMermaid: '',
           selectedTableId: null,
           selectedRelationshipId: null,
+          warnings: [],
           error: null,
         });
       },
@@ -577,8 +592,24 @@ export const useSchemaStore = create<SchemaStore>()(
       setLoading: (isLoading) => set({ isLoading }),
       setGenerating: (isGenerating) => set({ isGenerating }),
       setError: (error) => set({ error }),
+      setWarnings: (warnings) => set({ warnings }),
       setUserPrompt: (userPrompt) => set({ userPrompt }),
-      setSelectedDialect: (selectedDialect) => set({ selectedDialect }),
+      setSelectedDialect: (selectedDialect) => {
+        const state = get();
+        if (state.schema) {
+          set({
+            selectedDialect,
+            ...updateAndRecompile(state, (schema) => ({
+              ...schema,
+              dialect: selectedDialect,
+            })),
+          });
+        } else {
+          set({ selectedDialect });
+        }
+      },
+      setActiveTab: (activeTab) => set({ activeTab }),
+      setSearchQuery: (searchQuery) => set({ searchQuery }),
 
       // Recompile
       recompile: () => {
@@ -595,7 +626,7 @@ export const useSchemaStore = create<SchemaStore>()(
   )
 );
 
-const EMPTY_ARRAY: any[] = [];
+const EMPTY_ARRAY: never[] = [];
 
 // Selector hooks for optimized re-renders
 export const useSchema = () => useSchemaStore((state) => state.schema);
@@ -610,4 +641,8 @@ export const useStoredProcedures = () => useSchemaStore((state) => state.schema?
 export const useIsLoading = () => useSchemaStore((state) => state.isLoading);
 export const useIsGenerating = () => useSchemaStore((state) => state.isGenerating);
 export const useError = () => useSchemaStore((state) => state.error);
+export const useWarnings = () => useSchemaStore((state) => state.warnings);
 export const useSelectedDialect = () => useSchemaStore((state) => state.selectedDialect);
+export const useActiveTab = () => useSchemaStore((state) => state.activeTab);
+export const useSearchQuery = () => useSchemaStore((state) => state.searchQuery);
+export const useSelectedTableId = () => useSchemaStore((state) => state.selectedTableId);

@@ -117,11 +117,11 @@ class GeneratedSchema(Base):
     __tablename__ = "generated_schemas"
     
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_email = Column(String, nullable=True) 
+    user_email = Column(String, nullable=True, index=True)
     prompt = Column(Text, nullable=False)
     dialect = Column(String, nullable=False)
     schema_data = Column(JSON, nullable=False)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
     
     def __repr__(self):
         return f"<GeneratedSchema(id={self.id}, user_email={self.user_email})>"

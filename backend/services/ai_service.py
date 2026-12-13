@@ -45,6 +45,33 @@ class SchemaGenState(TypedDict):
     error: Optional[str]
 
 
+def _is_valid_key(value: Optional[str]) -> bool:
+    """Return True if env var looks like a real API key rather than a placeholder."""
+    if not value:
+        return False
+    stripped = value.strip()
+    lowered = stripped.lower()
+    if not stripped or lowered.startswith(("your_", "<your", "sk-xxx", "replace_", "placeholder")):
+        return False
+    return True
+
+
+def _extract_json(raw: Any) -> dict:
+    """Parse JSON from an LLM result whether it is a dict or text with markdown fences."""
+    if isinstance(raw, dict):
+        return raw
+    if not isinstance(raw, str):
+        raise ValueError("Unexpected LLM output type")
+    cleaned = re.sub(r'```(?:json)?|```', '', raw).strip()
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        match = re.search(r'\{[\s\S]*\}', cleaned)
+        if match:
+            return json.loads(match.group(0))
+        raise
+
+
 # ==================== AI Service ====================
 
 class AIService:
@@ -60,34 +87,36 @@ class AIService:
 
     def _initialize_llm(self):
         """Initializes the LLM based on available API keys (prioritizes best models)."""
-        # Try Groq (Llama-3 70B — fast and capable)
+        # Try Groq
         groq_api_key = os.getenv("GROQ_API_KEY")
-        if groq_api_key:
+        if _is_valid_key(groq_api_key):
             from langchain_groq import ChatGroq
-            print("✓ Using Groq API (Llama 3 70B) for LLM generation.")
+            groq_model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+            print(f"✓ Using Groq API ({groq_model}) for LLM generation.")
             return ChatGroq(
-                model_name="llama3-70b-8192",
-                temperature=0.1,  # Low temp for structured output
+                model_name=groq_model,
+                temperature=0.1,
                 api_key=groq_api_key,
                 max_retries=2,
             )
         
         # Try Google Gemini
         gemini_api_key = os.getenv("GEMINI_API_KEY")
-        if gemini_api_key:
+        if _is_valid_key(gemini_api_key):
             from langchain_google_genai import ChatGoogleGenerativeAI
-            print("✓ Using Google Gemini API for LLM generation.")
+            gemini_model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+            print(f"✓ Using Google Gemini API ({gemini_model}) for LLM generation.")
             return ChatGoogleGenerativeAI(
-                model="gemini-1.5-pro-latest",
+                model=gemini_model,
                 temperature=0.1,
                 google_api_key=gemini_api_key,
             )
         
-        # Fallback to OpenRouter — use a strong model
+        # Fallback to OpenRouter / OpenAI-compatible endpoint
         openai_api_key = os.getenv("OPENAI_API_KEY")
-        if openai_api_key:
+        if _is_valid_key(openai_api_key):
             openrouter_base = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
-            openrouter_model = os.getenv("OPENROUTER_MODEL", "meta-llama/llama-3.1-70b-instruct")
+            openrouter_model = os.getenv("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct")
             from langchain_openai import ChatOpenAI
             print(f"✓ Using OpenRouter ({openrouter_model}) for LLM generation.")
             return ChatOpenAI(
@@ -100,7 +129,7 @@ class AIService:
                 streaming=False,
             )
             
-        print("⚠ Warning: No API Keys found in environment. Running in mock mode.")
+        print("⚠ Warning: No valid API Keys found in environment. Running in mock mode.")
         return None
 
     # ==================== LangGraph Pipeline ====================
@@ -156,9 +185,7 @@ class AIService:
             })
             
             # Handle string responses
-            if isinstance(result, str):
-                cleaned_str = re.sub(r'```(?:json)?|```', '', result).strip()
-                result = json.loads(cleaned_str)
+            result = _extract_json(result)
             
             print(f"✓ Schema generation complete: {len(result.get('tables', []))} tables")
             return {"schema_dict": result}
@@ -240,9 +267,9 @@ class AIService:
                             return self._generate_mock(prompt, dialect), ["Used fallback mock schema"]
                     
                     # Ensure timestamps
-                    now = datetime.datetime.now().isoformat()
+                    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
                     validated.setdefault("createdAt", now)
-                    validated.setdefault("updatedAt", now)
+                    validated["updatedAt"] = now
                     
                     # Validate with Pydantic
                     schema = SchemaDefinition(**validated)
@@ -279,21 +306,19 @@ class AIService:
             chain = self.refinement_prompt | self.llm | self.parser
             
             result = chain.invoke({
-                "current_schema": json.dumps(current_schema.dict(by_alias=True), indent=2),
+                "current_schema": json.dumps(current_schema.model_dump(by_alias=True), indent=2),
                 "refinement_prompt": refinement_prompt,
                 "dialect": dialect,
             })
             
-            if isinstance(result, str):
-                cleaned = re.sub(r'```(?:json)?|```', '', result).strip()
-                result = json.loads(cleaned)
+            result = _extract_json(result)
             
             # Validate and repair
             validated, warnings = schema_validator.validate_and_repair(result)
             
-            now = datetime.datetime.now().isoformat()
+            now = datetime.datetime.now(datetime.timezone.utc).isoformat()
             validated.setdefault("createdAt", now)
-            validated.setdefault("updatedAt", now)
+            validated["updatedAt"] = now
             validated["dialect"] = dialect
             
             schema = SchemaDefinition(**validated)
@@ -402,8 +427,8 @@ class AIService:
             functions=[],
             views=views,
             triggers=triggers,
-            createdAt=datetime.datetime.now().isoformat(),
-            updatedAt=datetime.datetime.now().isoformat(),
+            createdAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            updatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),
         )
 
 
