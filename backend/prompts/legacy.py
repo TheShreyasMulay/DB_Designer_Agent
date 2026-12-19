@@ -1,11 +1,11 @@
+"""Legacy single-pass prompt templates (kept for reference)."""
+
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.prompts.chat import SystemMessagePromptTemplate, HumanMessagePromptTemplate
 
 
-# ==================== STEP 1: Entity Planning Prompt ====================
-
 def get_entity_planning_prompt() -> ChatPromptTemplate:
-    """Step 1 of multi-step generation: Plan all entities and relationships."""
+    """Step 1 of legacy multi-step generation: Plan all entities and relationships."""
     system_prompt = """
 You are an expert Senior Database Architect with 20+ years of experience designing production databases.
 
@@ -79,10 +79,8 @@ Plan ALL entities needed for a complete, production-ready database.
     ])
 
 
-# ==================== STEP 2: Detailed Schema Generation Prompt ====================
-
 def get_schema_generation_prompt() -> ChatPromptTemplate:
-    """Step 2: Generate full detailed schema from entity plan."""
+    """Step 2 of legacy multi-step generation: Generate full detailed schema from entity plan."""
     system_prompt = """
 You are an expert Senior Database Architect and DBA. You are generating a COMPLETE, PRODUCTION-READY database schema.
 
@@ -268,225 +266,4 @@ Generate the COMPLETE, DETAILED schema following the exact JSON structure. Inclu
     return ChatPromptTemplate.from_messages([
         SystemMessagePromptTemplate.from_template(system_prompt),
         HumanMessagePromptTemplate.from_template(human_prompt)
-    ])
-
-
-# ==================== STEP 3: Schema Refinement Prompt ====================
-
-def get_schema_refinement_prompt() -> ChatPromptTemplate:
-    """Refine an existing schema based on user feedback."""
-    system_prompt = """
-You are an expert Senior Database Architect. You have an EXISTING database schema and the user wants to MODIFY it.
-
-You MUST output the COMPLETE updated schema in the same JSON format as the original.
-Apply the user's requested changes while preserving everything else.
-DO NOT include any markdown, code blocks, or explanations. Output ONLY valid JSON.
-
-When modifying:
-- ADD new tables, columns, relationships as requested
-- MODIFY existing structures as requested
-- PRESERVE all existing tables/columns/indexes that are not being changed
-- Maintain referential integrity (update FKs and relationships if tables change)
-- Add indexes for any new foreign key columns
-- Update views if underlying tables change
-
-Output the COMPLETE schema (not just the changes).
-"""
-
-    human_prompt = """
-Current Schema:
-{current_schema}
-
-User's Modification Request: {refinement_prompt}
-
-Dialect: {dialect}
-
-Apply the changes and output the COMPLETE updated schema JSON.
-"""
-
-    return ChatPromptTemplate.from_messages([
-        SystemMessagePromptTemplate.from_template(system_prompt),
-        HumanMessagePromptTemplate.from_template(human_prompt)
-    ])
-
-
-# ==================== MULTI-AGENT WORKFLOW PROMPTS ====================
-
-def get_query_decomposer_prompt() -> ChatPromptTemplate:
-    """Agent 1 (Coordinator): Break the user's query into bounded domain tasks for specialized agents."""
-    system_prompt = """
-You are a Lead Database Systems Coordinator.
-
-TASK: Break the user's application request into 2 to 5 distinct, non-overlapping database bounded contexts / tasks so a separate Domain Architect Agent can design each one in parallel.
-
-RULES:
-- Keep table ownership strictly disjoint across tasks (no table listed in two tasks).
-- Simple complexity -> 2-3 tasks (8-12 total tables).
-- Standard complexity -> 3-4 tasks (12-20 total tables).
-- Enterprise complexity -> 4-5 tasks (20-35 total tables).
-- Output strictly valid JSON only. NO markdown fences, NO explanations.
-
-Output format:
-{{
-  "schemaName": "Descriptive Schema Name",
-  "schemaDescription": "Concise architectural summary",
-  "tasks": [
-    {{
-      "taskId": "task_1",
-      "domain": "Identity & Access",
-      "agentRole": "Identity Domain Architect",
-      "taskDescription": "Design authentication, user profiles, roles, and session management tables",
-      "targetTables": ["users", "roles", "user_roles"]
-    }}
-  ]
-}}
-"""
-    human_prompt = """
-Application Description: {prompt}
-Target Dialect: {dialect}
-Complexity Level: {complexity_level}
-Additional Context: {additional_context}
-"""
-    return ChatPromptTemplate.from_messages([
-        SystemMessagePromptTemplate.from_template(system_prompt),
-        HumanMessagePromptTemplate.from_template(human_prompt),
-    ])
-
-
-def get_domain_architect_prompt() -> ChatPromptTemplate:
-    """Agent 2 (Domain Specialist): Design normalized tables ONLY for its assigned bounded-context task."""
-    system_prompt = """
-You are a specialized Domain Database Architect assigned a SINGLE bounded context from a larger system.
-
-TASK: Design complete, 3NF-normalized tables ONLY for your assigned tables/domain.
-- Use snake_case for all table, column, index, and constraint names.
-- Include primary keys, `created_at` (timestamptz), `updated_at` (timestamptz), appropriate data types, check constraints, and indexes.
-- Allowed column types ONLY: integer, bigint, smallint, serial, bigserial, varchar, text, char, boolean, date, timestamp, timestamptz, time, decimal, numeric, float, double, json, jsonb, uuid, blob, enum.
-- Include `foreignKeys` for relationships within your domain (and obvious links to `users.id` if applicable).
-- Output strictly valid JSON only. NO markdown fences, NO explanations.
-
-Output format:
-{{
-  "tables": [
-    {{
-      "name": "table_name",
-      "schema": "public",
-      "comment": "Table purpose",
-      "columns": [
-        {{
-          "name": "id",
-          "type": "serial",
-          "isPrimaryKey": true,
-          "isNullable": false,
-          "isUnique": true,
-          "comment": "Primary key"
-        }}
-      ],
-      "indexes": [
-        {{
-          "name": "idx_table_col",
-          "columns": ["col"],
-          "isUnique": false,
-          "type": "btree"
-        }}
-      ],
-      "foreignKeys": [
-        {{
-          "constraintName": "fk_table_ref",
-          "columnName": "ref_id",
-          "referencedTable": "ref_table",
-          "referencedColumn": "id",
-          "onDelete": "CASCADE"
-        }}
-      ],
-      "checkConstraints": [
-        {{
-          "name": "chk_example",
-          "expression": "amount >= 0"
-        }}
-      ]
-    }}
-  ]
-}}
-"""
-    human_prompt = """
-Overall Application: {prompt}
-Target Dialect: {dialect}
-Assigned Domain: {domain}
-Assigned Task: {task_description}
-Target Tables to Design: {target_tables}
-"""
-    return ChatPromptTemplate.from_messages([
-        SystemMessagePromptTemplate.from_template(system_prompt),
-        HumanMessagePromptTemplate.from_template(human_prompt),
-    ])
-
-
-def get_relationship_synthesizer_prompt() -> ChatPromptTemplate:
-    """Agent 3 (Integration & Optimization Architect): Connect cross-domain tables and build views, functions, procedures, and triggers."""
-    system_prompt = """
-You are a Principal Database Integration & Performance Architect.
-Multiple Domain Architect Agents have designed tables for different parts of the same system.
-
-TASK:
-1. Review all existing tables and synthesize cross-domain `relationships` (one-to-one, one-to-many, many-to-many) and any missing cross-domain `additionalForeignKeys`.
-2. Design 2-4 useful `views` (reporting, dashboards, joined summaries).
-3. Design `functions`, `storedProcedures`, and `triggers` (including `updated_at` triggers) compatible with {dialect}.
-- Output strictly valid JSON only. NO markdown fences, NO explanations.
-
-Output format:
-{{
-  "additionalForeignKeys": [
-    {{
-      "tableName": "orders",
-      "constraintName": "fk_orders_users",
-      "columnName": "user_id",
-      "referencedTable": "users",
-      "referencedColumn": "id",
-      "onDelete": "CASCADE"
-    }}
-  ],
-  "relationships": [
-    {{
-      "name": "users_place_orders",
-      "sourceTable": "users",
-      "sourceColumn": "id",
-      "targetTable": "orders",
-      "targetColumn": "user_id",
-      "cardinality": "one-to-many",
-      "onDelete": "CASCADE"
-    }}
-  ],
-  "views": [
-    {{
-      "name": "vw_summary",
-      "query": "SELECT ...",
-      "isMaterialized": false,
-      "comment": "Summary view"
-    }}
-  ],
-  "functions": [],
-  "storedProcedures": [],
-  "triggers": [
-    {{
-      "name": "trg_users_updated_at",
-      "tableName": "users",
-      "timing": "BEFORE",
-      "event": "UPDATE",
-      "forEachRow": true,
-      "body": "NEW.updated_at = CURRENT_TIMESTAMP; RETURN NEW;",
-      "comment": "Auto-update updated_at timestamp"
-    }}
-  ]
-}}
-"""
-    human_prompt = """
-Application Description: {prompt}
-Target Dialect: {dialect}
-Merged Domain Tables Summary:
-{tables_summary}
-"""
-    return ChatPromptTemplate.from_messages([
-        SystemMessagePromptTemplate.from_template(system_prompt),
-        HumanMessagePromptTemplate.from_template(human_prompt),
     ])
